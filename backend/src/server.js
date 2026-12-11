@@ -97,6 +97,11 @@ const decide = (status) => async (req, res) => {
 app.patch('/api/requests/:id/approve', auth, only('APPROVER'), decide('APPROVED'));
 app.patch('/api/requests/:id/reject', auth, only('APPROVER'), decide('REJECTED'));
 
+app.get('/api/health', (req, res) => {
+  const up = mongoose.connection.readyState === 1;
+  res.status(up ? 200 : 503).json({ database: up ? 'connected' : 'disconnected' });
+});
+
 app.use('/api', (req, res) => fail(res, 404, 'Route not found.'));
 app.use((err, req, res, next) => {
   if (err.name === 'ValidationError')
