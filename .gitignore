@@ -1,2 +1,7 @@
 node_modules/
+<<<<<<< HEAD
 .env
+dist/
+=======
+.env
+>>>>>>> 13f88dd0703ac08506a5f3e1d239dc0eb9496313

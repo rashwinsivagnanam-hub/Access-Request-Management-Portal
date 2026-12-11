@@ -1,0 +1,29 @@
+:root { --ink:#17263c; --paper:#eef2f5; --card:#fff; --blue:#1f4fbf; --wait:#a86400; --yes:#146c4b; --no:#a52a3a; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.5 "Segoe UI", system-ui, sans-serif; }
+main { max-width: 720px; margin: auto; padding: 24px 16px; }
+main.narrow { max-width: 420px; }
+h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 8px; }
+h2, h3 { margin: 0; font-size: 1.15rem; }
+header, .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.row.start { justify-content: flex-start; }
+.panel, article { background: var(--card); padding: 20px; margin: 16px 0; border-radius: 6px; }
+article { border-left: 10px solid var(--wait); overflow-wrap: anywhere; }
+article.APPROVED { border-color: var(--yes); }
+article.REJECTED { border-color: var(--no); }
+article strong { color: var(--wait); text-transform: capitalize; }
+article.APPROVED strong { color: var(--yes); }
+article.REJECTED strong { color: var(--no); }
+form { display: grid; gap: 12px; }
+label { display: grid; gap: 4px; font-weight: 600; }
+input, select, textarea { font: inherit; padding: 8px; border: 1px solid #8795a8; border-radius: 4px; width: 100%; }
+button { font: inherit; padding: 8px 16px; border: 0; border-radius: 4px; background: var(--blue); color: #fff; cursor: pointer; }
+button.danger { background: var(--no); }
+button.link { background: none; color: var(--blue); padding: 6px 8px; text-transform: capitalize; }
+button[aria-pressed="true"] { text-decoration: underline; font-weight: 700; }
+button:disabled { opacity: .5; }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+nav { display: flex; flex-wrap: wrap; }
+.refresh { margin-left: auto; }
+.meta { color: #526178; font-size: .9rem; }
+.error { color: var(--no); font-weight: 600; }
