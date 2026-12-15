@@ -1,4 +1,3 @@
-
 import 'dotenv/config';
 import express from 'express';
 import mongoose from 'mongoose';
@@ -16,7 +15,7 @@ const {
 
 if (!MONGODB_URI || !JWT_SECRET) {
   throw new Error(
-    'Set MONGODB_URI and JWT_SECRET in backend/.env'
+    'Set MONGODB_URI and JWT_SECRET in environment variables.'
   );
 }
 
@@ -79,8 +78,6 @@ app.post('/api/auth/register', async (req, res) => {
       name: text(body.name),
       email: text(body.email).toLowerCase(),
       password: await bcrypt.hash(password, 10),
-
-      // Never accept the role from the client.
       role: 'REQUESTER'
     });
 
@@ -215,11 +212,9 @@ app.get(
 // --------------------------------------
 // Approve / Reject Request
 // APPROVER ONLY
-// Approval History Tracking
 // --------------------------------------
 
 const decide = (status) => async (req, res) => {
-  // Validate request ID.
   if (!mongoose.isValidObjectId(req.params.id)) {
     return fail(
       res,
@@ -230,7 +225,6 @@ const decide = (status) => async (req, res) => {
 
   const remarks = text(req.body?.remarks);
 
-  // Rejection requires a reason.
   if (status === 'REJECTED' && !remarks) {
     return fail(
       res,
@@ -239,7 +233,6 @@ const decide = (status) => async (req, res) => {
     );
   }
 
-  // Only PENDING requests can be processed.
   const updated = await AccessRequest.findOneAndUpdate(
     {
       _id: req.params.id,
@@ -366,13 +359,35 @@ app.use((err, req, res, next) => {
 // Database Connection and Server Start
 // --------------------------------------
 
-await mongoose.connect(MONGODB_URI);
+const startServer = async () => {
+  try {
+    console.log('Connecting to MongoDB Atlas...');
 
-await Promise.all([
-  User.init(),
-  AccessRequest.init()
-]);
+    await mongoose.connect(MONGODB_URI, {
+      serverSelectionTimeoutMS: 15000
+    });
 
-app.listen(PORT, () => {
-  console.log(`API on http://localhost:${PORT}`);
-});
+    console.log('MongoDB Connected Successfully');
+
+    await Promise.all([
+      User.init(),
+      AccessRequest.init()
+    ]);
+
+    console.log('Database indexes initialized');
+
+    app.listen(PORT, '0.0.0.0', () => {
+      console.log(`API running on port ${PORT}`);
+    });
+
+  } catch (error) {
+    console.error(
+      'Server startup failed:',
+      error.message
+    );
+
+    process.exit(1);
+  }
+};
+
+startServer();
