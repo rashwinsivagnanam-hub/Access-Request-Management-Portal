@@ -1,3 +1,4 @@
+
 import 'dotenv/config';
 import express from 'express';
 import mongoose from 'mongoose';
@@ -22,6 +23,25 @@ if (!MONGODB_URI || !JWT_SECRET) {
 const app = express();
 
 app.use(express.json({ limit: '20kb' }));
+
+// --------------------------------------
+// Root Route (PUBLIC ROUTE)
+// --------------------------------------
+
+app.get('/', (req, res) => {
+  res.status(200).json({
+    message: 'Access Request Management Portal API is running',
+    status: 'OK',
+    endpoints: {
+      health: '/api/health',
+      register: 'POST /api/auth/register',
+      login: 'POST /api/auth/login',
+      createRequest: 'POST /api/requests',
+      myRequests: 'GET /api/requests/my',
+      allRequests: 'GET /api/requests'
+    }
+  });
+});
 
 // --------------------------------------
 // Helper Functions
@@ -323,11 +343,22 @@ app.use('/api', (req, res) =>
   fail(res, 404, 'Route not found.')
 );
 
+// Handle unknown non-API routes
+app.use((req, res) =>
+  res.status(404).json({
+    message: 'Page not found.'
+  })
+);
+
 // --------------------------------------
 // Global Error Handler
 // --------------------------------------
 
 app.use((err, req, res, next) => {
+  if (res.headersSent) {
+    return next(err);
+  }
+
   if (err.name === 'ValidationError') {
     return fail(
       res,
